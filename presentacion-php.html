@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHP para Devs JS/React</title>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --bg2: #16213e;
+    --accent: #ffd700;
+    --accent2: #e94560;
+    --text: #eee;
+    --text2: #a0a0b8;
+    --code-bg: #0f0f23;
+    --border: #2a2a4a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+  }
+  .slide {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    padding: 60px 80px;
+    flex-direction: column;
+    justify-content: center;
+    position: absolute;
+    top: 0; left: 0;
+  }
+  .slide.active { display: flex; }
+  .slide-content {
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 3.2em;
+    margin-bottom: 0.3em;
+    background: linear-gradient(135deg, var(--accent), #ff8c00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  h2 {
+    font-size: 2.2em;
+    margin-bottom: 0.5em;
+    color: var(--accent);
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0.2em;
+  }
+  h2 .subtitle {
+    font-size: 0.5em;
+    color: var(--text2);
+    font-weight: normal;
+  }
+  p, li { font-size: 1.15em; line-height: 1.6; color: var(--text2); }
+  ul { list-style: none; padding: 0; }
+  li { margin: 8px 0; padding-left: 24px; position: relative; }
+  li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); }
+  .highlight { color: var(--accent); font-weight: 600; }
+  .highlight2 { color: var(--accent2); font-weight: 600; }
+  code {
+    font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 12px 0;
+    overflow-x: auto;
+    font-size: 0.9em;
+    line-height: 1.5;
+  }
+  pre code { font-size: 1em; }
+  .token-keyword { color: #c678dd; }
+  .token-function { color: #61afef; }
+  .token-string { color: #98c379; }
+  .token-number { color: #d19a66; }
+  .token-comment { color: #5c6370; font-style: italic; }
+  .token-variable { color: #e5c07b; }
+  .token-type { color: #56b6c2; }
+  .token-operator { color: #abb2bf; }
+  .token-arrow { color: #c678dd; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+  .vs-box {
+    background: var(--bg2);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--border);
+  }
+  .vs-box h3 {
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-size: 1.2em;
+  }
+  .vs-box.js h3 { color: #f0db4f; }
+  .vs-box.php h3 { color: #8993be; }
+  .vs-box pre { margin: 8px 0; padding: 12px 16px; font-size: 0.8em; }
+
+  .nav {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    z-index: 100;
+    background: rgba(26,26,46,0.85);
+    padding: 10px 24px;
+    border-radius: 30px;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+  .nav button {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2em;
+    transition: 0.2s;
+  }
+  .nav button:hover { border-color: var(--accent); color: var(--accent); }
+  .nav .counter { color: var(--text2); font-size: 0.9em; min-width: 80px; text-align: center; }
+  .nav .notes-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 6px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85em;
+    transition: 0.2s;
+  }
+  .nav .notes-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  body.notes-open .slide {
+    padding-bottom: 240px;
+  }
+  .speaker-notes {
+    position: fixed;
+    bottom: 95px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    max-width: 900px;
+    background: rgba(15,15,35,0.95);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px 28px;
+    z-index: 99;
+    display: none;
+    backdrop-filter: blur(8px);
+  }
+  .speaker-notes.visible { display: block; }
+  .speaker-notes h4 { color: var(--accent); margin-bottom: 8px; font-size: 1em; }
+  .speaker-notes p { font-size: 1em; line-height: 1.6; color: #ccc; }
+
+  .portada {
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+  }
+  .portada .sub {
+    font-size: 1.3em;
+    color: var(--text2);
+    margin-top: 10px;
+  }
+  .portada .meta {
+    margin-top: 50px;
+    font-size: 0.95em;
+    color: var(--text2);
+    opacity: 0.6;
+  }
+  .portada .logo-php {
+    font-size: 5em;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .tag {
+    display: inline-block;
+    background: var(--accent2);
+    color: #fff;
+    padding: 2px 12px;
+    border-radius: 20px;
+    font-size: 0.75em;
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  .tag.green { background: #27ae60; }
+  .tag.blue { background: #2980b9; }
+
+  .emoji-big { font-size: 2em; margin-right: 8px; vertical-align: middle; }
+
+  @media (max-width: 768px) {
+    .slide { padding: 30px 24px; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.5em; }
+    .grid-2 { grid-template-columns: 1fr; }
+    pre { font-size: 0.75em; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== SLIDES ==================== -->
+
+<div class="slide portada active" id="slide-0">
+  <div class="slide-content">
+    <div class="logo-php">🐘</div>
+    <h1>PHP para Devs JS / React</h1>
+    <p class="sub">De JavaScript a PHP — lo básico en 8 minutos</p>
+    <p style="margin-top:40px;font-size:0.85em;color:var(--text2);opacity:0.7;">Hecho por Daniel Estupiñan Ojeda — Escuela de Programadores IV</p>
+  </div>
+</div>
+
+<div class="slide" id="slide-1">
+  <div class="slide-content">
+    <h2>¿Qué es PHP? <span class="subtitle">vs JavaScript</span></h2>
+    <div class="grid-2">
+      <div class="vs-box js">
+        <h3>🟨 JavaScript</h3>
+        <ul>
+          <li>Se ejecuta en el <span class="highlight2">navegador</span> (cliente)</li>
+          <li>También en servidor con Node.js</li>
+          <li>Lenguaje del frontend</li>
+          <li>React, Vue, Angular encima</li>
+        </ul>
+      </div>
+      <div class="vs-box php">
+        <h3>🐘 PHP</h3>
+        <ul>
+          <li>Se ejecuta en el <span class="highlight">servidor</span></li>
+          <li>Genera HTML y lo envía al cliente</li>
+          <li>El usuario <strong>nunca ve</strong> el código PHP</li>
+          <li>Lenguaje del backend clásico</li>
+        </ul>
+      </div>
+    </div>
+    <pre><code><span class="token-comment">// PHP se incrusta en HTML</span>
+<span class="token-keyword">&lt;?php</span> <span class="token-keyword">echo</span> <span class="token-string">"&lt;h1&gt;Hola {$usuario}&lt;/h1&gt;"</span>; <span class="token-keyword">?&gt;</span></code></pre>
+  </div>
+</div>
+
+<div class="slide" id="slide-2">
+  <div class="slide-content">
+    <h2>PHP vs JS <span class="subtitle">diferencias clave</span></h2>
+    <div class="grid-2">
+      <div class="vs-box">
+        <h3>🧠 Mental Model</h3>
+        <ul>
+          <li><span class="highlight">$</span> — toda variable empieza con <code>$</code></li>
+          <li><span class="highlight">.</span> — concatenación (no <code>+</code>)</li>
+          <li><span class="highlight">-&gt;</span> — acceso a propiedades/métodos (no <code>.</code>)</li>
+          <li><span class="highlight">::</span> — acceso estático (vs <code>Class.method</code>)</li>
+          <li><code>snake_case</code> por convención</li>
+        </ul>
+      </div>
+      <div class="vs-box">
+        <h3>⚡ Tipado</h3>
+        <ul>
+          <li>Dinámico por defecto (<span class="highlight">como JS</span>)</li>
+          <li>Desde PHP 7: <span class="highlight">tipado escalar</span> opcional</li>
+          <li><code>declare(strict_types=1)</code> para modo estricto</li>
+          <li>Union types: <code>int|string</code> (PHP 8)</li>
+          <li><span class="highlight2">No hay TS aquí</span> — pero se puede simular</li>
+        </ul>
+      </div>
+    </div>
+    <pre><code><span class="token-keyword">&lt;?php</span>
+<span class="token-variable">$nombre</span> = <span class="token-string">"Ana"</span>;         <span class="token-comment">// string</span>
+<span class="token-variable">$edad</span>   = <span class="token-number">28</span>;              <span class="token-comment">// int</span>
+<span class="token-keyword">echo</span> <span class="token-string">"Hola {$nombre}"</span>;    <span class="token-comment">// interpolación</span></code></pre>
+  </div>
+</div>
+
+<div class="slide" id="slide-3">
+  <div class="slide-content">
+    <h2>Sintaxis Básica</h2>
+    <div class="grid-2">
+      <div>
+        <h3 style="color:var(--accent);font-size:1.1em;margin-bottom:8px;">Variables y Tipos</h3>
+        <pre><code><span class="token-keyword">&lt;?php</span>
+<span class="token-variable">$entero</span>   = <span class="token-number">42</span>;           <span class="token-comment">// int</span>
+<span class="token-variable">$float</span>    = <span class="token-number">3.14</span>;         <span class="token-comment">// float</span>
+<span class="token-variable">$texto</span>    = <span class="token-string">"Hola"</span>;      <span class="token-comment">// string</span>
+<span class="token-variable">$bool</span>     = <span class="token-keyword">true</span>;         <span class="token-comment">// bool</span>
+<span class="token-variable">$nulo</span>     = <span class="token-keyword">null</span>;         <span class="token-comment">// null</span>
+<span class="token-variable">$array</span>    = [<span class="token-number">1</span>, <span class="token-number">2</span>, <span class="token-number">3</span>];   <span class="token-comment">// array</span></code></pre>
+      </div>
+      <div>
+        <h3 style="color:var(--accent);font-size:1.1em;margin-bottom:8px;">Strings</h3>
+        <pre><code><span class="token-comment">// Comillas dobles: interpolan</span>
+<span class="token-keyword">echo</span> <span class="token-string">"Hola {$nombre}"</span>;
+
+<span class="token-comment">// Comillas simples: literales</span>
+<span class="token-keyword">echo</span> <span class="token-string">'Hola $nombre'</span>;
+
+<span class="token-comment">// Concatenación con .</span>
+<span class="token-keyword">echo</span> <span class="token-string">"Hola "</span> . <span class="token-variable">$nombre</span>;</code></pre>
+      </div>
+    </div>
+    <div style="margin-top:8px;">
+      <p><span class="tag">⚠️</span> <code>==</code> es <span class="highlight2">comparación laxa</span> (conversión de tipos) · <code>===</code> es <span class="highlight">comparación estricta</span> — ¡usa siempre <code>===</code>!</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="slide-4">
+  <div class="slide-content">
+    <h2>Arrays <span class="subtitle">la pieza más única de PHP</span></h2>
+    <p>En PHP los arrays son <span class="highlight">híbridos</span>: indexados Y asociativos a la vez.</p>
+    <div class="grid-2">
+      <div>
+        <h3 style="color:var(--accent);font-size:1.1em;margin-bottom:8px;">Indexado = JS Array</h3>
+        <pre><code><span class="token-variable">$frutas</span> = [<span class="token-string">"manzana"</span>, <span class="token-string">"pera"</span>];
+<span class="token-keyword">echo</span> <span class="token-variable">$frutas</span>[<span class="token-number">0</span>]; <span class="token-comment">// manzana</span>
+<span class="token-variable">$frutas</span>[] = <span class="token-string">"uva"</span>; <span class="token-comment">// push</span></code></pre>
+      </div>
+      <div>
+        <h3 style="color:var(--accent);font-size:1.1em;margin-bottom:8px;">Asociativo = JS Object</h3>
+        <pre><code><span class="token-variable">$usuario</span> = [
+    <span class="token-string">"nombre"</span> => <span class="token-string">"Carlos"</span>,
+    <span class="token-string">"edad"</span>   => <span class="token-number">28</span>,
+];
+<span class="token-keyword">echo</span> <span class="token-variable">$usuario</span>[<span class="token-string">"nombre"</span>];</code></pre>
+      </div>
+    </div>
+    <pre><code><span class="token-comment">// Funciones clave (como lodash nativo)</span>
+<span class="token-function">array_map</span>(<span class="token-variable">$fn</span>, <span class="token-variable">$array</span>);  <span class="token-comment">// .map()</span>
+<span class="token-function">array_filter</span>(<span class="token-variable">$array</span>, <span class="token-variable">$fn</span>); <span class="token-comment">// .filter()</span>
+<span class="token-function">array_reduce</span>(<span class="token-variable">$array</span>, <span class="token-variable">$fn</span>); <span class="token-comment">// .reduce()</span>
+<span class="token-function">in_array</span>(<span class="token-variable">$val</span>, <span class="token-variable">$array</span>);   <span class="token-comment">// .includes()</span></code></pre>
+  </div>
+</div>
+
+<div class="slide" id="slide-5">
+  <div class="slide-content">
+    <h2>Funciones <span class="subtitle">closures, arrow functions, callable</span></h2>
+    <div class="grid-2">
+      <div>
+        <pre><code><span class="token-comment">// Función tradicional</span>
+<span class="token-keyword">function</span> <span class="token-function">saludar</span>(
+    <span class="token-type">string</span> <span class="token-variable">$nombre</span>
+): <span class="token-type">string</span> {
+    <span class="token-keyword">return</span> <span class="token-string">"Hola {$nombre}"</span>;
+}</code></pre>
+      </div>
+      <div>
+        <pre><code><span class="token-comment">// Arrow function (PHP 7.4+)</span>
+<span class="token-variable">$doble</span> = <span class="token-keyword">fn</span>(<span class="token-variable">$n</span>) => <span class="token-variable">$n</span> * <span class="token-number">2</span>;
+
+<span class="token-comment">// Closure con 'use'</span>
+<span class="token-variable">$factor</span> = <span class="token-number">10</span>;
+<span class="token-variable">$fn</span> = <span class="token-keyword">function</span>(<span class="token-variable">$n</span>) <span class="token-keyword">use</span> (<span class="token-variable">$factor</span>) {
+    <span class="token-keyword">return</span> <span class="token-variable">$n</span> * <span class="token-variable">$factor</span>;
+};</code></pre>
+      </div>
+    </div>
+    <p style="margin-top:8px;">Las arrow functions capturan variables del scope padre <span class="highlight">automáticamente</span> (sin <code>use</code>), igual que en JS.</p>
+  </div>
+</div>
+
+<div class="slide" id="slide-6">
+  <div class="slide-content">
+    <h2>POO en PHP 8 <span class="subtitle">moderno y conciso</span></h2>
+    <pre><code><span class="token-comment">// Constructor promotion + readonly (PHP 8.0/8.1)</span>
+<span class="token-keyword">class</span> <span class="token-type">Usuario</span> {
+    <span class="token-keyword">public function</span> <span class="token-function">__construct</span>(
+        <span class="token-keyword">private readonly</span> <span class="token-type">string</span> <span class="token-variable">$id</span>,
+        <span class="token-keyword">public</span> <span class="token-type">string</span> <span class="token-variable">$nombre</span>,
+        <span class="token-keyword">private</span> <span class="token-type">int</span> <span class="token-variable">$edad</span>,
+        <span class="token-keyword">private</span> <span class="token-type">string</span> <span class="token-variable">$email</span> = <span class="token-string">''</span>
+    ) {}
+
+    <span class="token-keyword">public function</span> <span class="token-function">saludar</span>(): <span class="token-type">string</span> {
+        <span class="token-keyword">return</span> <span class="token-string">"Hola, soy {$this->nombre}"</span>;
+    }
+}
+
+<span class="token-variable">$user</span> = <span class="token-keyword">new</span> <span class="token-type">Usuario</span>(<span class="token-string">"p001"</span>, <span class="token-string">"Carlos"</span>, <span class="token-number">28</span>);
+<span class="token-keyword">echo</span> <span class="token-variable">$user</span>-><span class="token-function">saludar</span>(); <span class="token-comment">// "Hola, soy Carlos"</span></code></pre>
+    <p>⚡ <span class="highlight">Constructor promotion</span> = declara + asigna propiedades automáticamente.</p>
+  </div>
+</div>
+
+<div class="slide" id="slide-7">
+  <div class="slide-content">
+    <h2>PHP 8: Lo que más te va a gustar</h2>
+    <div class="grid-2">
+      <div>
+        <h3 style="font-size:1em;color:var(--accent);">🎯 Match Expression</h3>
+        <pre><code><span class="token-comment">// switch mejorado</span>
+<span class="token-variable">$mensaje</span> = <span class="token-keyword">match</span>(<span class="token-variable">$codigo</span>) {
+    <span class="token-number">200</span>, <span class="token-number">201</span> => <span class="token-string">"Éxito"</span>,
+    <span class="token-number">404</span>       => <span class="token-string">"No encontrado"</span>,
+    <span class="token-keyword">default</span>   => <span class="token-string">"?"</span>,
+};</code></pre>
+      </div>
+      <div>
+        <h3 style="font-size:1em;color:var(--accent);">🔗 Nullsafe + Null Coalescing</h3>
+        <pre><code><span class="token-comment">// Sin nullsafe (feo)</span>
+<span class="token-variable">$ciudad</span> = <span class="token-variable">$user</span> ? <span class="token-variable">$user</span>-><span class="token-function">getPerfil</span>()
+    ?-><span class="token-function">getDir</span>()?-><span class="token-function">getCiudad</span>()
+    ?? <span class="token-string">'Desconocida'</span>;
+
+<span class="token-comment">// ?? = null coalescing</span>
+<span class="token-variable">$nombre</span> = <span class="token-variable">$_GET</span>[<span class="token-string">'nombre'</span>] ?? <span class="token-string">'Anónimo'</span>;</code></pre>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:10px;">
+      <div>
+        <h3 style="font-size:1em;color:var(--accent);">📛 Named Arguments</h3>
+        <pre><code><span class="token-function">htmlspecialchars</span>(
+    <span class="token-variable">string</span>: <span class="token-variable">$input</span>,
+    <span class="token-variable">flags</span>: <span class="token-variable">ENT_QUOTES</span>,
+);</code></pre>
+      </div>
+      <div>
+        <h3 style="font-size:1em;color:var(--accent);">📋 Enums (PHP 8.1)</h3>
+        <pre><code><span class="token-keyword">enum</span> <span class="token-type">Rol</span>: <span class="token-type">string</span> {
+    <span class="token-keyword">case</span> <span class="token-type">Admin</span>   = <span class="token-string">'admin'</span>;
+    <span class="token-keyword">case</span> <span class="token-type">Usuario</span> = <span class="token-string">'user'</span>;
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="slide-8">
+  <div class="slide-content">
+    <h2>PHP y Bases de Datos <span class="subtitle">PDO</span></h2>
+    <p>PDO (PHP Data Objects) es la forma <span class="highlight">moderna y segura</span> de acceder a BD.</p>
+    <pre><code><span class="token-comment">// Conexión + prepared statement = SQL injection imposible</span>
+<span class="token-variable">$pdo</span> = <span class="token-keyword">new</span> <span class="token-type">PDO</span>(
+    <span class="token-string">'mysql:host=localhost;dbname=app;charset=utf8mb4'</span>,
+    <span class="token-variable">$user</span>, <span class="token-variable">$pass</span>,
+    [<span class="token-type">PDO</span>::<span class="token-type">ATTR_ERRMODE</span> => <span class="token-type">PDO</span>::<span class="token-type">ERRMODE_EXCEPTION</span>]
+);
+
+<span class="token-comment">// SELECT seguro</span>
+<span class="token-variable">$stmt</span> = <span class="token-variable">$pdo</span>-><span class="token-function">prepare</span>(
+    <span class="token-string">"SELECT * FROM usuarios WHERE id = :id"</span>
+);
+<span class="token-variable">$stmt</span>-><span class="token-function">execute</span>([<span class="token-string">':id'</span> => <span class="token-variable">$_GET</span>[<span class="token-string">'id'</span>]]);
+<span class="token-variable">$usuario</span> = <span class="token-variable">$stmt</span>-><span class="token-function">fetch</span>();</code></pre>
+    <p>🔐 <span class="highlight2">NUNCA</span> interpoles variables directamente en SQL. Usa siempre <code>:param</code> y <code>execute()</code>.</p>
+  </div>
+</div>
+
+<div class="slide" id="slide-9">
+  <div class="slide-content">
+    <h2>Ecosistema <span class="subtitle">Composer y Frameworks</span></h2>
+    <div class="grid-2">
+      <div>
+        <h3 style="color:var(--accent);font-size:1.1em;">📦 Composer = npm</h3>
+        <pre><code><span class="token-comment"># Equivalente PHP de npm</span>
+composer require laravel/laravel
+composer require monolog/monolog
+
+<span class="token-comment"># Autoloading PSR-4</span>
+<span class="token-comment"># Las clases se cargan solas</span>
+<span class="token-keyword">require</span> <span class="token-string">__DIR__ . '/vendor/autoload.php'</span>;</code></pre>
+      </div>
+      <div>
+        <h3 style="color:var(--accent);font-size:1.1em;">🏗️ Laravel = Next.js</h3>
+        <ul>
+          <li>ORM: <span class="highlight">Eloquent</span> (Active Record)</li>
+          <li>CLI: <span class="highlight">Artisan</span> (genera código)</li>
+          <li>Templates: <span class="highlight">Blade</span></li>
+          <li>Migraciones, colas, eventos...</li>
+          <li>Framework #1 del ecosistema PHP</li>
+        </ul>
+      </div>
+    </div>
+    <pre style="margin-top:8px;"><code><span class="token-comment">// Laravel Eloquent — igual de limpio que Prisma/Mongoose</span>
+<span class="token-variable">$users</span> = <span class="token-type">User</span>::<span class="token-function">where</span>(<span class="token-string">'activo'</span>, <span class="token-keyword">true</span>)-><span class="token-function">orderBy</span>(<span class="token-string">'nombre'</span>)-><span class="token-function">get</span>();</code></pre>
+  </div>
+</div>
+
+<div class="slide" id="slide-10">
+  <div class="slide-content">
+    <h2>PHP Hoy en la Industria</h2>
+    <div class="grid-2">
+      <div>
+        <h3 style="color:var(--accent);font-size:1.1em;">🌍 Dominio absoluto</h3>
+        <ul>
+          <li><span class="highlight">~77%</span> de webs con server-side conocido usan PHP</li>
+          <li><span class="highlight">WordPress</span>: ~43% de TODOS los sitios web</li>
+          <li><span class="highlight">Wikipedia</span>, <span class="highlight">Meta</span> (Facebook), <span class="highlight">Slack</span>, <span class="highlight">Etsy</span></li>
+          <li>Hosting barato y compartido excelente</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="color:var(--accent);font-size:1.1em;">⚡ PHP 8 es rápido</h3>
+        <ul>
+          <li>JIT (Just-In-Time Compiler)</li>
+          <li>Hasta <span class="highlight2">3× más rápido</span> que PHP 5.6</li>
+          <li>Totalmente viable para APIs REST</li>
+          <li><span class="highlight">match</span>, <span class="highlight">named arguments</span>, <span class="highlight">enums</span></li>
+        </ul>
+        <p style="margin-top:12px;font-size:0.95em;">🧠 <em>"PHP no es el lenguaje más cool, pero paga las facturas y mueve la web."</em></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="slide portada" id="slide-11">
+  <div class="slide-content">
+    <h1 style="font-size:2.8em;">¡Gracias! 🐘</h1>
+    <p class="sub">PHP no muerde — y desde JS/React ya sabes el 80%</p>
+    <div style="margin-top:40px;">
+      <p class="sub" style="font-size:1em;">
+        Recursos: <span class="highlight">php.net</span> · <span class="highlight">phptherightway.com</span><br>
+        Laravel: <span class="highlight">laracasts.com</span>
+      </p>
+    </div>
+    <p class="meta" style="margin-top:40px;">
+      Preguntas →</p>
+  </div>
+</div>
+
+<!-- ==================== NAV ==================== -->
+
+<div class="nav">
+  <button id="prevBtn" onclick="navigate(-1)">◀</button>
+  <span class="counter" id="counter">1 / 12</span>
+  <button id="nextBtn" onclick="navigate(1)">▶</button>
+  <button class="notes-btn" onclick="toggleNotes()">📝 Guión</button>
+</div>
+
+<div class="speaker-notes" id="speakerNotes">
+  <h4>📝 Guión — Diapositiva <span id="notesSlide">1</span></h4>
+  <p id="notesText">Cargando...</p>
+
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+const total = slides.length;
+
+const notes = [
+  {
+    time: "30s",
+    text: "Hola a todos. Hoy vamos a ver PHP desde la perspectiva de alguien que ya conoce JavaScript y React. Vamos a centrarnos en lo esencial para que en 8 minutos tengáis una idea clara de qué es PHP, cómo se escribe, y por qué sigue siendo relevante."
+  },
+  {
+    time: "45s",
+    text: "PHP se ejecuta en el servidor. A diferencia de JS que corre en el navegador, PHP recibe una petición, ejecuta el código, genera HTML y se lo devuelve al cliente. El usuario NUNCA ve el código PHP. Se puede incrustar directamente en HTML, como veis aquí. Es un lenguaje interpretado, como JS."
+  },
+  {
+    time: "1min",
+    text: "Cosas que cambian respecto a JS: las variables llevan $, concatenamos con punto en vez de +, accedemos a propiedades con -> en vez de punto, y usamos dos puntos :: para métodos estáticos. La convención de nomenclatura es snake_case. Tipado: por defecto dinámico como JS, pero desde PHP 7 podemos declarar tipos escalares. No hay TypeScript como tal, pero tenemos union types y declare(strict_types=1)."
+  },
+  {
+    time: "1min",
+    text: "La sintaxis es muy fácil. Variables con $, tipos: int, float, string, bool, null, array. Strings: con comillas dobles se interpola, con simples no. La concatenación se hace con el punto. Regla de oro: usad siempre === para comparar, no ==, porque == hace conversión de tipos y puede dar sorpresas."
+  },
+  {
+    time: "1min",
+    text: "Los arrays en PHP son especiales. Son híbridos: pueden ser indexados como los arrays de JS O asociativos como los objetos de JS. De hecho, el array asociativo es el equivalente al objeto literal en JS. Tenéis funciones nativas superútiles como array_map, array_filter, array_reduce que funcionan como .map(), .filter() y .reduce() de JS."
+  },
+  {
+    time: "45s",
+    text: "Funciones: se declaran con function, con tipado en parámetros y retorno. Las arrow functions desde PHP 7.4, con la sintaxis fn($x) => $x * 2. Capturan variables del scope padre automáticamente, igual que en JS. Para closures más complejas tenemos las funciones anónimas con use."
+  },
+  {
+    time: "45s",
+    text: "La POO en PHP 8 es muy moderna. Con el constructor promotion declaras e inicializas las propiedades directamente en el constructor. readonly desde PHP 8.1. Adiós al boilerplate. Esto os sonará si habéis usado TypeScript con parámetros de constructor."
+  },
+  {
+    time: "1min",
+    text: "PHP 8 trajo características muy chulas: match expressions que son como switch pero con comparación estricta y sin break, el nullsafe operator ?-> que encadena llamadas sin miedo a null, named arguments para no tener que acordarse del orden de parámetros, y enums nativos desde PHP 8.1. El operador ?? (null coalescing) — devuelve el valor de la izquierda si no es null, o el de la derecha si lo es."
+  },
+  {
+    time: "45s",
+    text: "Bases de datos con PDO. Es la forma estándar y segura. Usad siempre prepared statements con parámetros :named. Esto hace imposible la SQL injection. Es como usar parametrized queries en cualquier otro lenguaje. NUNCA interpoléis variables directamente en SQL."
+  },
+  {
+    time: "1min",
+    text: "Composer es el npm de PHP. Mismo concepto: package.json → composer.json, Packagist → npm registry. Laravel es el framework dominante, como Next.js en el mundo React. Tiene Eloquent ORM, Artisan CLI, Blade templates... y una comunidad enorme."
+  },
+  {
+    time: "45s",
+    text: "PHP domina la web: 77% de los sitios con server-side conocido usan PHP. WordPress, Wikipedia, Meta, Slack... PHP 8 con JIT es rápido, hasta 3 veces más que PHP 5.6. No es el lenguaje más cool, pero mueve internet y hay mucho trabajo."
+  },
+  {
+    time: "30s",
+    text: "Eso es todo. PHP no muerde. Si sabéis JS/React, ya sabéis el 80%. Recursos: php.net, phptherightway.com, y laracasts.com para Laravel. ¿Preguntas?"
+  }
+];
+
+function render(slideIndex) {
+  slides.forEach((s, i) => s.classList.toggle('active', i === slideIndex));
+  document.getElementById('counter').textContent = `${slideIndex + 1} / ${total}`;
+  document.getElementById('notesSlide').textContent = slideIndex + 1;
+  if (notes[slideIndex]) {
+    document.getElementById('notesText').textContent = notes[slideIndex].text;
+  }
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (next < 0 || next >= total) return;
+  current = next;
+  render(current);
+}
+
+function toggleNotes() {
+  document.getElementById('speakerNotes').classList.toggle('visible');
+  document.body.classList.toggle('notes-open');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+    e.preventDefault(); navigate(1);
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault(); navigate(-1);
+  }
+  if (e.key === 'n' || e.key === 'N') toggleNotes();
+});
+
+render(0);
+</script>
+</body>
+</html>
